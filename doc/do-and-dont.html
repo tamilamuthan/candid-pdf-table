@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CandidPDFTable – Do / Don’t Guide</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background:#f8fafc; }
+    pre { background:#0f172a; color:#e5e7eb; padding:14px; border-radius:8px; }
+    pre code { background:transparent; color:inherit; padding:0; }
+    code { background:#f1f5f9; padding:2px 6px; border-radius:4px; }
+    .do { border-left:4px solid #16a34a; background:#f0fdf4; }
+    .dont { border-left:4px solid #dc2626; background:#fef2f2; }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0 h1">CandidPDFTable – Do / Don’t Guide</span>
+  </div>
+</nav>
+
+<div class="alert alert-info">
+  All examples assume:
+  <code>use Hadleen\TCPDF\Table\CandidPDFTable;</code>
+</div>
+
+
+<div class="container my-5">
+
+  <h2 class="mb-4">Best Practices & Common Mistakes</h2>
+  <p class="text-muted">
+    This guide shows <strong>correct usage patterns</strong> and
+    <strong>what to avoid</strong> when using CandidPDFTable with TCPDF.
+  </p>
+
+  <!-- DO / DON'T 1 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Use HTML for multi-line text</h5>
+      <pre><code>$cell->addLine('Item Name')
+     ->addLine('&lt;small&gt;Additional details&lt;/small&gt;');</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Use newline characters</h5>
+      <pre><code>$cell->setText("Item Name\nDetails");</code></pre>
+      <p class="text-muted mt-2">TCPDF ignores <code>\n</code>.</p>
+    </div>
+  </div>
+
+  <!-- DO / DON'T 2 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Enable serial column explicitly</h5>
+      <pre><code>$table->showSerialNumber('S.NO', 8);</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Assume serial column exists</h5>
+      <pre><code>$table->getCellAt(2, -1)->setText('1');</code></pre>
+      <p class="text-muted mt-2">Throws error if serial is not enabled.</p>
+    </div>
+  </div>
+
+  <!-- DO / DON'T 3 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Let the library handle serial suppression</h5>
+      <pre><code>$table->addTotalRow('Total', 1200.00);</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Manually remove serial cell</h5>
+      <pre><code>// unnecessary and error-prone
+$table->getCellAt(5, -1)->setText('');</code></pre>
+    </div>
+  </div>
+
+  <!-- DO / DON'T 4 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Use addTableBorder()</h5>
+      <pre><code>$table->addTableBorder();</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Use table-level border HTML</h5>
+      <pre><code>&lt;table border="1"&gt;</code></pre>
+      <p class="text-muted mt-2">TCPDF border resolution is unreliable.</p>
+    </div>
+  </div>
+
+  <!-- DO / DON'T 5 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Set column widths in percentages</h5>
+      <pre><code>$table->setColumnWidth(0, 50);
+$table->setColumnWidth(1, 25);
+$table->setColumnWidth(2, 25);</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Assume fixed mm widths per column</h5>
+      <pre><code>// Not supported
+$table->setColumnWidth(0, 40); // still percentage, not mm</code></pre>
+    </div>
+  </div>
+
+  <!-- DO / DON'T 6 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Use colspan-aware cells</h5>
+      <pre><code>$table->addItem([
+    $table->getCell('Service')->setColspan(2),
+    '500.00'
+]);</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Fake colspan by empty cells</h5>
+      <pre><code>$table->addItem([
+    'Service',
+    '',
+    '500.00'
+]);</code></pre>
+    </div>
+  </div>
+
+  <!-- DO / DON'T 7 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Paginate outside the table</h5>
+      <pre><code>foreach ($pages as $page) {
+    $pdf->AddPage();
+    $table = new CandidPDFTable(3);
+    // render slice
+}</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Expect auto page breaks</h5>
+      <pre><code>// Table does NOT paginate itself</code></pre>
+    </div>
+  </div>
+
+  <!-- DO / DON'T 8 -->
+  <div class="row mb-4">
+    <div class="col-md-6 p-3 do">
+      <h5>✅ DO — Build table completely before render()</h5>
+      <pre><code>$table->addItem([...]);
+$table->addTotalRow(...);
+$table->render($pdf);</code></pre>
+    </div>
+    <div class="col-md-6 p-3 dont">
+      <h5>❌ DON’T — Modify table after render()</h5>
+      <pre><code>$table->render($pdf);
+$table->addItem([...]); // too late</code></pre>
+    </div>
+  </div>
+
+  <footer class="text-center text-muted mt-5">
+    <hr>
+    <p>
+      CandidPDFTable – Do / Don’t Guide<br>
+      MIT License © 2026 Hadleen — Tamil Amuthan
+    </p>
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "hadleen/candid-pdf-table",
+  "description": "Deterministic, colspan-aware table builder for TCPDF",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=7.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Hadleen\\TCPDF\\Table\\": "src/"
+    }
+  },
+  "authors": [
+    {
+      "name": "Tamil Amuthan",
+      "email": "amuthan@hadleen.com"
+    }
+  ]
+}

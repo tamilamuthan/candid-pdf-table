@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CandidPDFTable – API Reference</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background:#f8fafc; }
+    code { background:#f1f5f9; padding:2px 6px; border-radius:4px; }
+    pre { background:#0f172a; color:#e5e7eb; padding:14px; border-radius:8px; }
+    pre code { background:transparent; color:inherit; padding:0; }
+    .api-section { margin-bottom:3rem; }
+    .badge-api { background:#0d6efd; }
+  </style>
+</head>
+
+<body>
+<small class="text-muted">Version 1.0.0</small>
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0 h1">CandidPDFTable – API Reference</span>
+  </div>
+</nav>
+
+<div class="container my-5">
+
+  <!-- Overview -->
+  <section class="api-section">
+    <h2>Overview</h2>
+    <p class="text-muted">
+      <strong>CandidPDFTable</strong> is a deterministic, colspan-aware table builder designed
+      specifically for <strong>TCPDF</strong>.  
+      All borders are cell-owned and layout is resolved only at render time.
+    </p>
+
+    <ul>
+      <li>Explicit per-cell borders</li>
+      <li>Optional serial number column</li>
+      <li>Colspan-aware cell addressing</li>
+      <li>Late width computation</li>
+      <li>TCPDF <code>writeHTML()</code> compatible</li>
+    </ul>
+  </section>
+
+  <!-- Namespace -->
+  <section class="api-section">
+    <h2>Namespace</h2>
+    <pre><code>Hadleen\TCPDF\Table</code></pre>
+    <h2>Usage</h2>
+<pre><code>use Hadleen\TCPDF\Table\CandidPDFTable;
+use Hadleen\TCPDF\Table\CandidPDFCell;</code></pre>
+
+  </section>
+
+  <!-- CandidPDFCell -->
+  <section class="api-section">
+    <h2>CandidPDFCell</h2>
+    <span class="badge bg-primary mb-2">Cell API</span>
+
+    <h5 class="mt-3">Constructor</h5>
+    <pre><code>new CandidPDFCell(
+    string $text = "",
+    int    $colspan = 1,
+    string $align = "L",
+    string $style = ""
+)</code></pre>
+
+    <h5>Public Properties</h5>
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr><th>Property</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>$text</code></td><td>HTML content</td></tr>
+        <tr><td><code>$colspan</code></td><td>Visual column span</td></tr>
+        <tr><td><code>$align</code></td><td>L / C / R alignment</td></tr>
+        <tr><td><code>$style</code></td><td>Inline CSS</td></tr>
+        <tr><td><code>$left</code></td><td>Left border (0/1)</td></tr>
+        <tr><td><code>$right</code></td><td>Right border (0/1)</td></tr>
+        <tr><td><code>$top</code></td><td>Top border (0/1)</td></tr>
+        <tr><td><code>$bottom</code></td><td>Bottom border (0/1)</td></tr>
+      </tbody>
+    </table>
+
+    <h5>Fluent Methods</h5>
+    <pre><code>setText(string $text): self
+setColspan(int $colspan): self
+setAlign(string $align): self
+setStyle(string $style): self</code></pre>
+
+    <h5>Border Control</h5>
+    <pre><code>setSide(string $side, int $value): self</code></pre>
+
+    <p class="text-muted">
+      Supported sides: <code>left</code>, <code>right</code>, <code>top</code>, <code>bottom</code>,
+      <code>horizontal</code>, <code>vertical</code>, <code>both</code>, <code>all</code>
+    </p>
+
+    <h5>Multi-line Content</h5>
+    <pre><code>addLine(string $text): self</code></pre>
+  </section>
+
+  <!-- CandidPDFTable -->
+  <section class="api-section">
+    <h2>CandidPDFTable</h2>
+    <span class="badge badge-api mb-2">Public API</span>
+
+    <h5 class="mt-3">Constructor</h5>
+    <pre><code>new CandidPDFTable(int $dataColumns = 1)</code></pre>
+
+    <h5>Layout & Configuration</h5>
+    <p class="text-muted">
+  Column widths are <strong>percent-based</strong> (not mm).
+</p>
+
+    <pre><code>showSerialNumber(string $caption = "S.NO", ?float $widthPercent = null): self
+setSerialWidth(float $percent): self
+setColumnWidth(int $dataIndex, float $percent): self
+setWidth(float $mm): self
+setMargin(float $left, float $top): self
+setPos(float $left, float $top): self
+centerHorizontal($pdf): self</code></pre>
+
+    <h5>Typical Flow</h5>
+    <p class="text-muted">
+  Do not modify the table after calling <code>render()</code>.
+</p>
+
+<pre><code>$table = new CandidPDFTable(3);
+$table->showSerialNumber();
+$table->addHeaderRow([...]);
+$table->addItem([...]);
+$table->addTableBorder();
+$table->render($pdf);</code></pre>
+
+
+    <h5>Row Creation</h5>
+    <pre><code>addHeaderRow(array $cells): self
+addRow(array $cells): self
+addItem(array $cells): self
+addTotalRow(string $label, float $amount): self
+addEmptyRow(int $row = 0, string $position = 'bottom'): self</code></pre>
+
+    <h5>Cell Addressing</h5>
+    <pre><code>getCellAt(int $row, int|string $col): CandidPDFCell</code></pre>
+
+    <p class="text-muted">
+    Data columns are <code>0..N</code><br>
+    Serial column is <code>-1</code>, <code>'serial'</code>, or <code>'s'</code>
+    </p>
+
+    <h5>Border APIs</h5>
+    <pre><code>showLine(int $row, int $col, string $side): self
+    hideLine(int $row, int $col, string $side): self
+    toggleLine(int $row, int $col, string $side): self
+
+    setRowLines(int $row, string $side, int $value): self
+    setColumnLines(int $col, string $side, int $value): self
+
+    addTableBorder(): self
+    addOuterBorder(): self
+    addInnerBorder(): self
+    clearAllLines(): self</code></pre>
+
+
+    <h5>Row Inspection</h5>
+    <pre><code>getRowType(int $row): string
+getCellCount(int $row): int
+getRowVisualColspan(int $row): int
+getFirstItemRow(): ?int
+getLastItemRow(): ?int
+getItemRows(): array
+getLastTableRow(): ?int</code></pre>
+
+    <h5>Rendering</h5>
+    <pre><code>render($pdf): self</code></pre>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center text-muted mt-5">
+    <hr>
+    <p>
+      MIT License © 2026 Hadleen — Tamil Amuthan<br>
+      Designed for TCPDF
+    </p>
+  </footer>
+
+</div>
+
+</body>
+</html>
